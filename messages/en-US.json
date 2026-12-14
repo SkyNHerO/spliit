@@ -324,6 +324,8 @@
     "reimbursement": "Reimbursement"
   },
   "ExpenseDocumentsInput": {
+    "addFile": "Attach file",
+    "takePhoto": "Take photo",
     "TooBigToast": {
       "title": "The file is too big",
       "description": "The maximum file size you can upload is {maxSize}. Yours is {size}."

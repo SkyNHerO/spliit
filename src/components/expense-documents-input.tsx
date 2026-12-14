@@ -20,11 +20,11 @@ import { useToast } from '@/components/ui/use-toast'
 import { randomId } from '@/lib/random'
 import { ExpenseFormValues } from '@/lib/schemas'
 import { formatFileSize } from '@/lib/utils'
-import { Loader2, Plus, Trash, X } from 'lucide-react'
+import { Camera, Loader2, Plus, Trash, X } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { getImageData, usePresignedUpload } from 'next-s3-upload'
 import Image from 'next/image'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 type Props = {
   documents: ExpenseFormValues['documents']
@@ -38,7 +38,52 @@ type Props = {
   publicUrlBase?: string | null
 }
 
-const MAX_FILE_SIZE = 5 * 1024 ** 2
+const MAX_FILE_SIZE = 10 * 1024 ** 2
+const MAX_IMAGE_DIMENSION = 2000
+const JPEG_QUALITY = 0.82
+const ALREADY_SMALL_ENOUGH = 1_500_000
+
+/**
+ * Shrinks a receipt photo in the browser before it is uploaded: phone cameras
+ * produce 5-15 MB files that are far larger than what is needed to read a
+ * receipt. Falls back to the original file when the browser cannot decode it.
+ */
+async function compressImage(file: File): Promise<File> {
+  const objectUrl = URL.createObjectURL(file)
+  try {
+    const image = new window.Image()
+    image.src = objectUrl
+    await image.decode()
+
+    const scale = Math.min(
+      1,
+      MAX_IMAGE_DIMENSION / Math.max(image.naturalWidth, image.naturalHeight),
+    )
+    if (scale === 1 && file.size <= ALREADY_SMALL_ENOUGH) return file
+
+    const width = Math.max(1, Math.round(image.naturalWidth * scale))
+    const height = Math.max(1, Math.round(image.naturalHeight * scale))
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const context = canvas.getContext('2d')
+    if (!context) return file
+    context.drawImage(image, 0, 0, width, height)
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY),
+    )
+    if (!blob || blob.size >= file.size) return file
+
+    return new File([blob], `${file.name.replace(/\.[^.]+$/, '')}.jpg`, {
+      type: 'image/jpeg',
+    })
+  } catch {
+    return file
+  } finally {
+    URL.revokeObjectURL(objectUrl)
+  }
+}
 
 export function ExpenseDocumentsInput({
   documents,
@@ -51,6 +96,7 @@ export function ExpenseDocumentsInput({
   const [pending, setPending] = useState(false)
   const { FileInput, openFileDialog, uploadToS3 } = usePresignedUpload() // use presigned uploads to addtionally support providers other than AWS
   const { toast } = useToast()
+  const cameraRef = useRef<HTMLInputElement>(null)
 
   const handleFileChange = async (file: File) => {
     if (file.size > MAX_FILE_SIZE) {
@@ -68,9 +114,10 @@ export function ExpenseDocumentsInput({
     const upload = async () => {
       try {
         setPending(true)
-        const { width, height } = await getImageData(file)
+        const compressed = await compressImage(file)
+        const { width, height } = await getImageData(compressed)
         if (!width || !height) throw new Error('Cannot get image dimensions')
-        const { url, key } = await uploadToS3(file)
+        const { url, key } = await uploadToS3(compressed)
         const documentUrl =
           publicUrlBase && key
             ? `${publicUrlBase.replace(/\/+$/, '')}/${key}`
@@ -105,6 +152,18 @@ export function ExpenseDocumentsInput({
   return (
     <div>
       <FileInput onChange={handleFileChange} accept="image/jpeg,image/png" />
+      <input
+        ref={cameraRef}
+        type="file"
+        accept="image/jpeg,image/png"
+        capture="environment"
+        className="hidden"
+        onChange={(event) => {
+          const file = event.target.files?.[0]
+          if (file) handleFileChange(file)
+          event.target.value = ''
+        }}
+      />
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 [&_*]:aspect-square">
         {documents.map((doc) => (
@@ -125,11 +184,25 @@ export function ExpenseDocumentsInput({
             onClick={openFileDialog}
             className="w-full h-full"
             disabled={pending}
+            title={t('addFile')}
+          >
+            <Plus className="w-8 h-8" />
+          </Button>
+        </div>
+
+        <div>
+          <Button
+            variant="secondary"
+            type="button"
+            onClick={() => cameraRef.current?.click()}
+            className="w-full h-full"
+            disabled={pending}
+            title={t('takePhoto')}
           >
             {pending ? (
               <Loader2 className="w-8 h-8 animate-spin" />
             ) : (
-              <Plus className="w-8 h-8" />
+              <Camera className="w-8 h-8" />
             )}
           </Button>
         </div>

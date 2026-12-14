@@ -280,6 +280,8 @@
     }
   },
   "ExpenseDocumentsInput": {
+    "addFile": "Adjuntar archivo",
+    "takePhoto": "Tomar foto",
     "TooBigToast": {
       "title": "El archivo es demasiado grande",
       "description": "El tamaño máximo de archivo que puede cargar es {maxSize}. El tuyo pesa {size}."
