@@ -36,7 +36,15 @@ jobs:
           date=$(date -u +%Y-%m-%d)
           echo "DATE=$date" >> "$GITHUB_ENV"
           curl -fsSL "$SPLIIT_URL/groups/${{ secrets.SPLIIT_GROUP_ID }}/expenses/export/json" -o "spliit-$date.json"
-          jq -e '.id and (.expenses | type == "array") and (.participants | type == "array")' "spliit-$date.json" > /dev/null
+          jq -e '
+            (.id | type == "string") and
+            (.participants | type == "array" and length > 0) and
+            (.expenses | type == "array") and
+            all(.expenses[];
+              (.amount | type == "number" and . >= 0) and
+              (.paidFor | type == "array" and length > 0)
+            )
+          ' "spliit-$date.json" > /dev/null
           echo "Backup size: $(wc -c < "spliit-$date.json") bytes"
 
       - name: Configure the AWS CLI for R2
