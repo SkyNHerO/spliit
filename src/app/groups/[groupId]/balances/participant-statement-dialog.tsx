@@ -28,13 +28,13 @@ const escapeHtml = (value: string) =>
     /[&<>"']/g,
     (character) =>
       (
-        {
+        ({
           '&': '&amp;',
           '<': '&lt;',
           '>': '&gt;',
           '"': '&quot;',
           "'": '&#39;',
-        } as Record<string, string>
+        }) as Record<string, string>
       )[character],
   )
 
@@ -193,7 +193,9 @@ export function ParticipantStatementButton({
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-lg">
-        <DialogTitle>{t('dialogTitle', { name: participant.name })}</DialogTitle>
+        <DialogTitle>
+          {t('dialogTitle', { name: participant.name })}
+        </DialogTitle>
         <DialogDescription className="sr-only">
           {t('description')}
         </DialogDescription>
@@ -222,7 +224,10 @@ export function ParticipantStatementButton({
                   </p>
                   <ul className="space-y-3">
                     {statement.lines.map((line) => (
-                      <li key={line.id} className="border-t pt-3 first:border-t-0 first:pt-0">
+                      <li
+                        key={line.id}
+                        className="border-t pt-3 first:border-t-0 first:pt-0"
+                      >
                         <div className="flex items-baseline justify-between gap-3">
                           <p className="font-medium">
                             {dateLabel(line.date)} — {line.title}

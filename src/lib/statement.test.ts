@@ -154,9 +154,7 @@ describe('buildParticipantStatement', () => {
     })
 
     const total = ['chris', 'braulio', 'giovanni']
-      .map(
-        (id) => buildParticipantStatement(id, [uneven]).lines[0].share,
-      )
+      .map((id) => buildParticipantStatement(id, [uneven]).lines[0].share)
       .reduce((sum, amount) => sum + amount, 0)
 
     expect(total).toBe(100)
@@ -174,10 +172,7 @@ describe('buildParticipantStatement', () => {
 
     const statement = buildParticipantStatement('giovanni', [later, earlier])
 
-    expect(statement.lines.map((line) => line.id)).toEqual([
-      'earlier',
-      'later',
-    ])
+    expect(statement.lines.map((line) => line.id)).toEqual(['earlier', 'later'])
   })
 
   it('returns an empty statement for a participant without expenses', () => {
