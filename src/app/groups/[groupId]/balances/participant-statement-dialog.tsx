@@ -208,11 +208,10 @@ export function ParticipantStatementButton({
         ) : statement ? (
           <div className="space-y-4">
             <div className="border-b pb-3">
-              <p className="text-sm text-muted-foreground">{statement.groupName}</p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {statement.net === 0 ? '' : netLabel}
-              </p>
-              <p className="text-3xl font-semibold">
+              {statement.net !== 0 && (
+                <p className="text-sm text-muted-foreground">{netLabel}</p>
+              )}
+              <p className="mt-1 text-2xl font-semibold">
                 {statement.net === 0 ? t('netSettled') : netAmount}
               </p>
             </div>
