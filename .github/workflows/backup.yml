@@ -1,0 +1,49 @@
+name: Spliit weekly backup
+
+on:
+  schedule:
+    # Mondays 03:00 UTC (Sunday 22:00 in Lima)
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SPLIIT_URL: https://spliit-nine.vercel.app
+  AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+  AWS_DEFAULT_REGION: auto
+  R2_ENDPOINT: https://${{ secrets.R2_BACKUP_ACCOUNT_ID }}.r2.cloudflarestorage.com
+  R2_BUCKET: ${{ secrets.R2_BACKUP_BUCKET }}
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the configuration
+        run: |
+          missing=0
+          test -n "${{ secrets.SPLIIT_GROUP_ID }}" || { echo "Missing SPLIIT_GROUP_ID secret"; missing=1; }
+          test -n "${{ secrets.R2_BACKUP_ACCOUNT_ID }}" || { echo "Missing R2_BACKUP_ACCOUNT_ID secret"; missing=1; }
+          test -n "${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}" || { echo "Missing R2_BACKUP_ACCESS_KEY_ID secret"; missing=1; }
+          test -n "${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}" || { echo "Missing R2_BACKUP_SECRET_ACCESS_KEY secret"; missing=1; }
+          test -n "${{ secrets.R2_BACKUP_BUCKET }}" || { echo "Missing R2_BACKUP_BUCKET secret"; missing=1; }
+          exit "$missing"
+
+      - name: Download and validate the group export
+        run: |
+          date=$(date -u +%Y-%m-%d)
+          echo "DATE=$date" >> "$GITHUB_ENV"
+          curl -fsSL "$SPLIIT_URL/groups/${{ secrets.SPLIIT_GROUP_ID }}/expenses/export/json" -o "spliit-$date.json"
+          jq -e '.id and (.expenses | type == "array") and (.participants | type == "array")' "spliit-$date.json" > /dev/null
+          echo "Backup size: $(wc -c < "spliit-$date.json") bytes"
+
+      - name: Configure the AWS CLI for R2
+        run: aws configure set default.s3.addressing_style path
+
+      - name: Upload to the private R2 bucket
+        run: |
+          aws s3 cp "spliit-$DATE.json" "s3://$R2_BUCKET/weekly/spliit-$DATE.json" --endpoint-url "$R2_ENDPOINT"
+          aws s3 cp "spliit-$DATE.json" "s3://$R2_BUCKET/latest.json" --endpoint-url "$R2_ENDPOINT"
+          echo "Uploaded weekly/spliit-$DATE.json and latest.json"
