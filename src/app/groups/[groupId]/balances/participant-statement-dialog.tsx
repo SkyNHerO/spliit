@@ -105,8 +105,6 @@ export function ParticipantStatementButton({
       return `• ${dateLabel(line.date)} — ${line.title} — ${formatCurrency(currency, line.share, locale)}${receipts}`
     })
     return [
-      statement.groupName,
-      '',
       t('greeting', { name: statement.participantName }),
       totalLabel(),
       ...(lines.length > 0 ? lines : [t('noLines')]),
@@ -168,8 +166,7 @@ export function ParticipantStatementButton({
         .receipts a { display: block; }
         .receipts img { max-width: 300px; max-height: 300px; border: 1px solid #ddd; border-radius: 4px; }
       </style></head><body>
-      <h1>${escapeHtml(statement.groupName)}</h1>
-      <p class="muted">${escapeHtml(t('greeting', { name: statement.participantName }))}</p>
+      <h1>${escapeHtml(t('dialogTitle', { name: statement.participantName }))}</h1>
       <div class="total">${escapeHtml(totalLabel())}</div>
       ${rows || `<p>${escapeHtml(t('noLines'))}</p>`}
       </body></html>`)
