@@ -370,6 +370,7 @@
       "netOwedTo": "Total in your favor",
       "netSettled": "Settled up",
       "noLines": "No expenses recorded.",
+      "expenseCount": "{count, plural, one {# expense} other {# expenses}}",
       "shareLabel": "your share",
       "total": "total",
       "receipt": "Receipt",

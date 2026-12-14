@@ -12,7 +12,7 @@ import { useToast } from '@/components/ui/use-toast'
 import type { Currency } from '@/lib/currency'
 import type { ParticipantStatementResponse } from '@/lib/statement'
 import { formatCurrency, formatDateOnly } from '@/lib/utils'
-import { FileText } from 'lucide-react'
+import { FileText, Paperclip } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { getParticipantStatement } from './participant-statement-actions'
@@ -149,8 +149,8 @@ export function ParticipantStatementButton({
         return `<section class="line">
           <div class="line-head">
             <strong>${escapeHtml(dateLabel(line.date))} — ${escapeHtml(line.title)}</strong>
+            <span>${escapeHtml(formatCurrency(currency, line.share, locale))}</span>
           </div>
-          <div class="line-share">${escapeHtml(formatCurrency(currency, line.share, locale))}</div>
           ${images ? `<div class="receipts">${images}</div>` : ''}
         </section>`
       })
@@ -163,8 +163,7 @@ export function ParticipantStatementButton({
         .muted { color: #666; font-size: 12px; }
         .total { font-size: 18px; font-weight: 600; margin: 24px 0; }
         .line { border-top: 1px solid #ddd; padding: 12px 0; }
-        .line-head { display: flex; justify-content: space-between; gap: 16px; }
-        .line-share { font-size: 13px; color: #444; margin-top: 4px; }
+        .line-head { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
         .receipts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
         .receipts a { display: block; }
         .receipts img { max-width: 300px; max-height: 300px; border: 1px solid #ddd; border-radius: 4px; }
@@ -198,7 +197,9 @@ export function ParticipantStatementButton({
       </DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogTitle>{t('dialogTitle', { name: participant.name })}</DialogTitle>
-        <DialogDescription>{t('description')}</DialogDescription>
+        <DialogDescription className="sr-only">
+          {t('description')}
+        </DialogDescription>
 
         {loading ? (
           <p className="text-sm text-muted-foreground">{t('loading')}</p>
@@ -206,9 +207,9 @@ export function ParticipantStatementButton({
           <p className="text-sm text-destructive">{t('error')}</p>
         ) : statement ? (
           <div className="space-y-4">
-            <div>
+            <div className="border-b pb-3">
               <p className="text-sm text-muted-foreground">{statement.groupName}</p>
-              <p className="text-sm text-muted-foreground">
+              <p className="mt-2 text-sm text-muted-foreground">
                 {statement.net === 0 ? '' : netLabel}
               </p>
               <p className="text-3xl font-semibold">
@@ -219,33 +220,41 @@ export function ParticipantStatementButton({
               {statement.lines.length === 0 ? (
                 <p className="text-muted-foreground">{t('noLines')}</p>
               ) : (
-                <ul className="space-y-3">
-                  {statement.lines.map((line) => (
-                    <li key={line.id} className="border-t pt-3 first:border-t-0 first:pt-0">
-                      <p className="font-medium">
-                        {dateLabel(line.date)} — {line.title}
-                      </p>
-                      <p>
-                        {formatCurrency(currency, line.share, locale)}
-                      </p>
-                      {line.documents.length > 0 && (
-                        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-                          {line.documents.map((url, index) => (
-                            <a
-                              key={url}
-                              href={url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="underline"
-                            >
-                              {t('receipt')} {index + 1}
-                            </a>
-                          ))}
+                <>
+                  <p className="mb-2 text-xs text-muted-foreground">
+                    {t('expenseCount', { count: statement.lines.length })}
+                  </p>
+                  <ul className="space-y-3">
+                    {statement.lines.map((line) => (
+                      <li key={line.id} className="border-t pt-3 first:border-t-0 first:pt-0">
+                        <div className="flex items-baseline justify-between gap-3">
+                          <p className="font-medium">
+                            {dateLabel(line.date)} — {line.title}
+                          </p>
+                          <span className="whitespace-nowrap font-semibold">
+                            {formatCurrency(currency, line.share, locale)}
+                          </span>
                         </div>
-                      )}
-                    </li>
-                  ))}
-                </ul>
+                        {line.documents.length > 0 && (
+                          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                            {line.documents.map((url, index) => (
+                              <a
+                                key={url}
+                                href={url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                              >
+                                <Paperclip className="h-3 w-3" />
+                                {t('receipt')} {index + 1}
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </>
               )}
             </div>
             <div className="flex flex-wrap gap-2">

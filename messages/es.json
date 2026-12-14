@@ -326,6 +326,7 @@
       "netOwedTo": "Total a favor",
       "netSettled": "Al día",
       "noLines": "Sin gastos registrados.",
+      "expenseCount": "{count, plural, one {# gasto} other {# gastos}}",
       "shareLabel": "tu parte",
       "total": "total",
       "receipt": "Boleta",
