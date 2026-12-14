@@ -1,6 +1,7 @@
 'use client'
 
 import { BalancesList } from '@/app/groups/[groupId]/balances-list'
+import { ParticipantStatementButton } from '@/app/groups/[groupId]/balances/participant-statement-dialog'
 import { ReimbursementList } from '@/app/groups/[groupId]/reimbursement-list'
 import {
   Card,
@@ -52,6 +53,37 @@ export default function BalancesAndReimbursements() {
               participants={group?.participants}
               currency={getCurrencyFromGroup(group)}
             />
+          )}
+        </CardContent>
+      </Card>
+      <Card className="mb-4">
+        <CardHeader>
+          <CardTitle>{t('Statements.title')}</CardTitle>
+          <CardDescription>{t('Statements.description')}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {isLoading || !group ? (
+            <div className="flex flex-wrap gap-2">
+              {Array(group?.participants.length ?? 3)
+                .fill(undefined)
+                .map((_, index) => (
+                  <Skeleton key={index} className="h-8 w-28" />
+                ))}
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {group.participants.map((participant) => (
+                <ParticipantStatementButton
+                  key={participant.id}
+                  groupId={groupId}
+                  participant={{
+                    id: participant.id,
+                    name: participant.name,
+                  }}
+                  currency={getCurrencyFromGroup(group)}
+                />
+              ))}
+            </div>
           )}
         </CardContent>
       </Card>

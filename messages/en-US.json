@@ -355,6 +355,25 @@
       "noImbursements": "It looks like your group doesn’t need any reimbursement 😁",
       "owes": "<strong>{from}</strong> owes <strong>{to}</strong>",
       "markAsPaid": "Mark as paid"
+    },
+    "Statements": {
+      "title": "Statements to share",
+      "description": "Build each participant's breakdown to share or print.",
+      "dialogTitle": "{name}'s statement",
+      "loading": "Loading…",
+      "error": "The statement could not be generated.",
+      "copy": "Copy",
+      "copied": "Copied to clipboard",
+      "shareButton": "Share",
+      "print": "Print / PDF",
+      "netOwed": "Total to pay",
+      "netOwedTo": "Total in your favor",
+      "netSettled": "Settled up",
+      "noLines": "No expenses recorded.",
+      "shareLabel": "your share",
+      "total": "total",
+      "receipt": "Receipt",
+      "greeting": "Hi {name}, here is your breakdown:"
     }
   },
   "Stats": {
