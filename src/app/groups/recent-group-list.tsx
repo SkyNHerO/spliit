@@ -270,6 +270,9 @@ function GroupsPage({
         </h1>
         <div className="flex gap-2">
           <AddGroupByUrlButton reload={reload} />
+          <Button variant="secondary" asChild>
+            <Link href="/groups/import">{t('import')}</Link>
+          </Button>
           <Button asChild>
             <Link href="/groups/create">
               {/* <Plus className="w-4 h-4 mr-2" /> */}

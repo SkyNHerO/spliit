@@ -59,6 +59,7 @@
   "Groups": {
     "myGroups": "My groups",
     "create": "Create",
+    "import": "Import",
     "createGroup": "Create group",
     "loadingRecent": "Loading recent groups…",
     "loadError": "Could not load your groups. Try again.",
@@ -104,6 +105,18 @@
         "cameraError": "Failed to start camera. Please try again.",
         "permissionError": "Unable to access camera. Please check permissions."
       }
+    },
+    "Import": {
+      "title": "Import group",
+      "description": "Restore a group from a Spliit JSON backup. A new group is created; the original is left untouched.",
+      "fileLabel": "Backup file",
+      "submit": "Import",
+      "importing": "Importing…",
+      "cancel": "Cancel",
+      "missingFile": "Choose a JSON file.",
+      "invalid": "This file is not a valid Spliit backup.",
+      "tooLarge": "The file is too large.",
+      "failed": "The group could not be imported. Try again."
     },
     "NotFound": {
       "text": "This group does not exist.",

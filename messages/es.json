@@ -52,6 +52,7 @@
   "Groups": {
     "myGroups": "Mis grupos",
     "create": "Crear",
+    "import": "Importar",
     "createGroup": "Crear grupo",
     "loadingRecent": "Cargando grupos recientes…",
     "NoRecent": {
@@ -76,6 +77,18 @@
       "title": "Añadir grupo mediante url",
       "description": "Si un grupo ha sido compartido contigo, puedes pegar su URL aquí para añadirlo a tu lista.",
       "error": "Ups, no pudimos encontrar el grupo a partir de la URL que proporcionaste…"
+    },
+    "Import": {
+      "title": "Importar grupo",
+      "description": "Restaurá un grupo desde un backup JSON de Spliit. Se crea un grupo nuevo; el original no se modifica.",
+      "fileLabel": "Archivo de backup",
+      "submit": "Importar",
+      "importing": "Importando…",
+      "cancel": "Cancelar",
+      "missingFile": "Elegí un archivo JSON.",
+      "invalid": "El archivo no es un backup válido de Spliit.",
+      "tooLarge": "El archivo es demasiado grande.",
+      "failed": "No se pudo importar el grupo. Probá de nuevo."
     },
     "NotFound": {
       "text": "Este grupo no existe.",
