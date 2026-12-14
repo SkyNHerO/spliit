@@ -102,7 +102,7 @@ export function ParticipantStatementButton({
       const receipts = line.documents.length
         ? `\n  ${t('receipt')}: ${line.documents.join(' ')}`
         : ''
-      return `• ${dateLabel(line.date)} — ${line.title} — ${t('shareLabel')} ${formatCurrency(currency, line.share, locale)}${receipts}`
+      return `• ${dateLabel(line.date)} — ${line.title} — ${formatCurrency(currency, line.share, locale)}${receipts}`
     })
     return [
       statement.groupName,
@@ -141,13 +141,16 @@ export function ParticipantStatementButton({
     const rows = statement.lines
       .map((line) => {
         const images = line.documents
-          .map((url) => `<img src="${escapeHtml(url)}" alt="" />`)
+          .map(
+            (url) =>
+              `<a href="${escapeHtml(url)}" target="_blank" rel="noreferrer"><img src="${escapeHtml(url)}" alt="" /></a>`,
+          )
           .join('')
         return `<section class="line">
           <div class="line-head">
             <strong>${escapeHtml(dateLabel(line.date))} — ${escapeHtml(line.title)}</strong>
           </div>
-          <div class="line-share">${escapeHtml(t('shareLabel'))}: ${escapeHtml(formatCurrency(currency, line.share, locale))}</div>
+          <div class="line-share">${escapeHtml(formatCurrency(currency, line.share, locale))}</div>
           ${images ? `<div class="receipts">${images}</div>` : ''}
         </section>`
       })
@@ -162,8 +165,9 @@ export function ParticipantStatementButton({
         .line { border-top: 1px solid #ddd; padding: 12px 0; }
         .line-head { display: flex; justify-content: space-between; gap: 16px; }
         .line-share { font-size: 13px; color: #444; margin-top: 4px; }
-        .receipts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-        .receipts img { max-width: 220px; max-height: 220px; border: 1px solid #ddd; border-radius: 4px; }
+        .receipts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+        .receipts a { display: block; }
+        .receipts img { max-width: 300px; max-height: 300px; border: 1px solid #ddd; border-radius: 4px; }
       </style></head><body>
       <h1>${escapeHtml(statement.groupName)}</h1>
       <p class="muted">${escapeHtml(t('greeting', { name: statement.participantName }))}</p>
@@ -222,7 +226,6 @@ export function ParticipantStatementButton({
                         {dateLabel(line.date)} — {line.title}
                       </p>
                       <p>
-                        {t('shareLabel')}:{' '}
                         {formatCurrency(currency, line.share, locale)}
                       </p>
                       {line.documents.length > 0 && (
