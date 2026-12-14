@@ -85,10 +85,15 @@ export function ParticipantStatementButton({
         ? t('netOwedTo')
         : t('netSettled')
 
+  const netAmount =
+    statement && statement.net !== 0
+      ? formatCurrency(currency, Math.abs(statement.net), locale)
+      : null
+
   const totalLabel = () => {
     if (!statement) return ''
     if (statement.net === 0) return t('netSettled')
-    return `${netLabel}: ${formatCurrency(currency, Math.abs(statement.net), locale)}`
+    return `${netLabel}: ${netAmount}`
   }
 
   const buildText = () => {
@@ -97,7 +102,7 @@ export function ParticipantStatementButton({
       const receipts = line.documents.length
         ? `\n  ${t('receipt')}: ${line.documents.join(' ')}`
         : ''
-      return `• ${dateLabel(line.date)} — ${line.title} — ${t('shareLabel')} ${formatCurrency(currency, line.share, locale)} (${t('total')} ${formatCurrency(currency, line.amount, locale)})${receipts}`
+      return `• ${dateLabel(line.date)} — ${line.title} — ${t('shareLabel')} ${formatCurrency(currency, line.share, locale)}${receipts}`
     })
     return [
       statement.groupName,
@@ -141,7 +146,6 @@ export function ParticipantStatementButton({
         return `<section class="line">
           <div class="line-head">
             <strong>${escapeHtml(dateLabel(line.date))} — ${escapeHtml(line.title)}</strong>
-            <span>${escapeHtml(formatCurrency(currency, line.amount, locale))}</span>
           </div>
           <div class="line-share">${escapeHtml(t('shareLabel'))}: ${escapeHtml(formatCurrency(currency, line.share, locale))}</div>
           ${images ? `<div class="receipts">${images}</div>` : ''}
@@ -198,38 +202,40 @@ export function ParticipantStatementButton({
           <p className="text-sm text-destructive">{t('error')}</p>
         ) : statement ? (
           <div className="space-y-4">
-            <div className="max-h-[50vh] space-y-3 overflow-y-auto rounded-md border p-3 text-sm">
-              <p className="font-medium">{statement.groupName}</p>
-              <p className="font-semibold">{totalLabel()}</p>
+            <div>
+              <p className="text-sm text-muted-foreground">{statement.groupName}</p>
+              <p className="text-sm text-muted-foreground">
+                {statement.net === 0 ? '' : netLabel}
+              </p>
+              <p className="text-3xl font-semibold">
+                {statement.net === 0 ? t('netSettled') : netAmount}
+              </p>
+            </div>
+            <div className="max-h-[45vh] overflow-y-auto rounded-md border p-3 text-sm">
               {statement.lines.length === 0 ? (
                 <p className="text-muted-foreground">{t('noLines')}</p>
               ) : (
                 <ul className="space-y-3">
                   {statement.lines.map((line) => (
                     <li key={line.id} className="border-t pt-3 first:border-t-0 first:pt-0">
-                      <div className="flex justify-between gap-3">
-                        <span className="font-medium">
-                          {dateLabel(line.date)} — {line.title}
-                        </span>
-                        <span>
-                          {formatCurrency(currency, line.amount, locale)}
-                        </span>
-                      </div>
-                      <div className="text-muted-foreground">
+                      <p className="font-medium">
+                        {dateLabel(line.date)} — {line.title}
+                      </p>
+                      <p>
                         {t('shareLabel')}:{' '}
                         {formatCurrency(currency, line.share, locale)}
-                      </div>
+                      </p>
                       {line.documents.length > 0 && (
-                        <div className="mt-1 space-y-1 text-xs">
-                          {line.documents.map((url) => (
+                        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                          {line.documents.map((url, index) => (
                             <a
                               key={url}
                               href={url}
                               target="_blank"
                               rel="noreferrer"
-                              className="block truncate underline"
+                              className="underline"
                             >
-                              {url}
+                              {t('receipt')} {index + 1}
                             </a>
                           ))}
                         </div>
