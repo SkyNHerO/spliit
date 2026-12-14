@@ -65,25 +65,44 @@ export function buildParticipantStatement(
   expenses: StatementExpense[],
 ): ParticipantStatement {
   let net = 0
-  const lines: StatementLine[] = []
+  let payments = 0
+  const charges: { expense: StatementExpense; share: number }[] = []
 
   for (const expense of expenses) {
     const share = getExpenseShares(expense).get(participantId) ?? 0
     const paid = expense.paidById === participantId ? expense.amount : 0
     net += share - paid
+    payments += paid
 
-    if (expense.isReimbursement || share === 0) continue
+    if (!expense.isReimbursement && share > 0) {
+      charges.push({ expense, share })
+    }
+  }
+
+  // Payments settle the oldest charges first, the way a running account would.
+  charges.sort(
+    (a, b) =>
+      a.expense.expenseDate.getTime() - b.expense.expenseDate.getTime() ||
+      a.expense.id.localeCompare(b.expense.id),
+  )
+
+  const lines: StatementLine[] = []
+  let credit = payments
+  for (const { expense, share } of charges) {
+    const applied = Math.min(Math.max(credit, 0), share)
+    credit -= applied
+    const remaining = share - applied
+    if (remaining <= 0) continue
 
     lines.push({
       id: expense.id,
       date: toDateKey(expense.expenseDate),
       title: expense.title,
       amount: expense.amount,
-      share,
+      share: remaining,
       documents: expense.documents.map((document) => document.url),
     })
   }
 
-  lines.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
   return { net, lines }
 }
