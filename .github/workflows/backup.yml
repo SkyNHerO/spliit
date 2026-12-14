@@ -16,6 +16,7 @@ env:
   AWS_DEFAULT_REGION: auto
   R2_ENDPOINT: https://${{ secrets.R2_BACKUP_ACCOUNT_ID }}.r2.cloudflarestorage.com
   R2_BUCKET: ${{ secrets.R2_BACKUP_BUCKET }}
+  R2_RECEIPTS_BUCKET: ${{ secrets.R2_RECEIPTS_BUCKET }}
 
 jobs:
   export:
@@ -29,6 +30,7 @@ jobs:
           test -n "${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}" || { echo "Missing R2_BACKUP_ACCESS_KEY_ID secret"; missing=1; }
           test -n "${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}" || { echo "Missing R2_BACKUP_SECRET_ACCESS_KEY secret"; missing=1; }
           test -n "${{ secrets.R2_BACKUP_BUCKET }}" || { echo "Missing R2_BACKUP_BUCKET secret"; missing=1; }
+          test -n "${{ secrets.R2_RECEIPTS_BUCKET }}" || { echo "Missing R2_RECEIPTS_BUCKET secret"; missing=1; }
           exit "$missing"
 
       - name: Download and validate the group export
@@ -55,3 +57,9 @@ jobs:
           aws s3 cp "spliit-$DATE.json" "s3://$R2_BUCKET/weekly/spliit-$DATE.json" --endpoint-url "$R2_ENDPOINT"
           aws s3 cp "spliit-$DATE.json" "s3://$R2_BUCKET/latest.json" --endpoint-url "$R2_ENDPOINT"
           echo "Uploaded weekly/spliit-$DATE.json and latest.json"
+
+      - name: Mirror the receipt photos
+        run: |
+          # No --delete: a photo removed from the app remains in the backup as history.
+          aws s3 sync "s3://$R2_RECEIPTS_BUCKET" "s3://$R2_BUCKET/receipts" --endpoint-url "$R2_ENDPOINT"
+          echo "Mirrored the receipts bucket into receipts/"
