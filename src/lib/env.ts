@@ -107,6 +107,14 @@ const envSchema = z
       interpretBlankEnvVarAsUndefined,
       z.string().trim().optional(),
     ),
+    // Single password protecting the whole instance. While unset the app stays
+    // open (upstream behaviour). When set, every page and API except the health
+    // endpoints requires logging in; scheduled exports may send it as
+    // `Authorization: Bearer <APP_PASSWORD>`.
+    APP_PASSWORD: z.preprocess(
+      interpretBlankEnvVarAsUndefined,
+      z.string().trim().min(1).optional(),
+    ),
     NEXT_PUBLIC_ENABLE_RECEIPT_EXTRACT: z.preprocess(
       interpretEnvVarAsBool,
       z.boolean().default(false),

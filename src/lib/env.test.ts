@@ -82,3 +82,14 @@ describe('ENABLE_GROUP_DELETION', () => {
     ).toBe(true)
   })
 })
+
+describe('APP_PASSWORD', () => {
+  it('is undefined when unset or blank, leaving the instance open', () => {
+    expect(loadEnv({}).APP_PASSWORD).toBeUndefined()
+    expect(loadEnv({ APP_PASSWORD: '  ' }).APP_PASSWORD).toBeUndefined()
+  })
+
+  it('trims whitespace (including a CRLF carriage return)', () => {
+    expect(loadEnv({ APP_PASSWORD: ' secret\r' }).APP_PASSWORD).toBe('secret')
+  })
+})

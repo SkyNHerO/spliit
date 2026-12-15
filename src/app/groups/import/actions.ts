@@ -1,6 +1,7 @@
 'use server'
 
 import { RecurrenceRule } from '@/generated/prisma/browser'
+import { requireAuthenticated } from '@/lib/auth-server'
 import { parseExportedGroup, prepareGroupImport } from '@/lib/group-import'
 import { prisma } from '@/lib/prisma'
 import { randomId } from '@/lib/random'
@@ -16,6 +17,7 @@ export type ImportGroupResult =
  * group and its link are left untouched.
  */
 export async function importGroup(json: string): Promise<ImportGroupResult> {
+  await requireAuthenticated()
   if (json.length > MAX_BACKUP_BYTES) return { error: 'tooLarge' }
 
   let payload: ReturnType<typeof prepareGroupImport>

@@ -1,5 +1,12 @@
 import { Prisma } from '@/generated/prisma/client'
-import { initTRPC } from '@trpc/server'
+import {
+  isAuthorizedBearerHeader,
+  isSessionTokenValid,
+  SESSION_COOKIE_NAME,
+} from '@/lib/auth'
+import { env } from '@/lib/env'
+import { initTRPC, TRPCError } from '@trpc/server'
+import { cookies, headers } from 'next/headers'
 import { cache } from 'react'
 import superjson from 'superjson'
 
@@ -30,6 +37,29 @@ const t = initTRPC.create({
   transformer: superjson,
 })
 
+/**
+ * Defense-in-depth authentication for every procedure. The proxy already
+ * rejects unauthenticated requests; checking here too keeps the API closed
+ * even if a path ever bypassed the matcher (or a procedure is invoked from a
+ * new route). Disabled while APP_PASSWORD is unset.
+ */
+const requireAuthentication = t.middleware(async ({ next }) => {
+  const password = env.APP_PASSWORD
+  if (!password) return next()
+
+  const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value
+  const authenticated =
+    isSessionTokenValid(token, password) ||
+    isAuthorizedBearerHeader((await headers()).get('authorization'), password)
+  if (!authenticated) {
+    throw new TRPCError({
+      code: 'UNAUTHORIZED',
+      message: 'Authentication required',
+    })
+  }
+  return next()
+})
+
 // Base router and procedure helpers
 export const createTRPCRouter = t.router
-export const baseProcedure = t.procedure
+export const baseProcedure = t.procedure.use(requireAuthentication)

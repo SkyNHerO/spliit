@@ -9,7 +9,15 @@
     }
   },
   "Header": {
-    "groups": "Groups"
+    "groups": "Groups",
+    "logout": "Log out"
+  },
+  "Login": {
+    "title": "Sign in",
+    "description": "This Spliit instance is password protected. Enter the password to continue.",
+    "passwordLabel": "Password",
+    "submit": "Sign in",
+    "invalidPassword": "Incorrect password. Try again."
   },
   "Errors": {
     "title": "Something went wrong",

@@ -1,6 +1,7 @@
 'use server'
 
 import { getCategories } from '@/lib/api'
+import { requireAuthenticated } from '@/lib/auth-server'
 import { env } from '@/lib/env'
 import { getRuntimeFeatureFlags } from '@/lib/featureFlags'
 import { getOpenAIClient } from '@/lib/openai'
@@ -20,6 +21,8 @@ const categoryResponseSchema = z.object({ categoryId: z.number() })
  */
 export async function extractCategoryFromTitle(description: string) {
   'use server'
+
+  await requireAuthenticated()
 
   // Enforce the feature flag server-side: the UI gate only hides the feature, it
   // does not prevent the action endpoint from being invoked directly.

@@ -219,6 +219,29 @@ container gets its environment.
 
 ## Opt-in features
 
+### Instance password
+
+Set `APP_PASSWORD` to protect the whole instance with a single password:
+
+```.env
+APP_PASSWORD=a-long-random-string
+```
+
+Visitors are redirected to `/login` and cannot read or change any data (pages,
+API, exports, uploads) until they sign in. The session is kept in an HttpOnly,
+signed cookie for 30 days; changing the password signs every session out.
+Health endpoints (`/api/health/*`) stay public so keep-alive pings work, and
+cron endpoints keep using `CRON_SECRET`.
+
+Scripts that cannot sign in — such as the weekly backup workflow — may send the
+password as a bearer token:
+
+```sh
+curl -H "Authorization: Bearer $APP_PASSWORD" https://your-instance/groups/<groupId>/expenses/export/json
+```
+
+Leave `APP_PASSWORD` unset to keep the instance open, as before.
+
 ### Expense documents
 
 Spliit offers users to upload images (to an AWS S3 bucket) and attach them to expenses. To enable this feature:

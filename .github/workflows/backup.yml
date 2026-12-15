@@ -11,6 +11,7 @@ permissions:
 
 env:
   SPLIIT_URL: https://spliit-nine.vercel.app
+  SPLIIT_APP_PASSWORD: ${{ secrets.SPLIIT_APP_PASSWORD }}
   AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
   AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
   AWS_DEFAULT_REGION: auto
@@ -37,7 +38,7 @@ jobs:
         run: |
           date=$(date -u +%Y-%m-%d)
           echo "DATE=$date" >> "$GITHUB_ENV"
-          curl -fsSL "$SPLIIT_URL/groups/${{ secrets.SPLIIT_GROUP_ID }}/expenses/export/json" -o "spliit-$date.json"
+          curl -fsSL -H "Authorization: Bearer $SPLIIT_APP_PASSWORD" "$SPLIIT_URL/groups/${{ secrets.SPLIIT_GROUP_ID }}/expenses/export/json" -o "spliit-$date.json"
           jq -e '
             (.id | type == "string") and
             (.participants | type == "array" and length > 0) and

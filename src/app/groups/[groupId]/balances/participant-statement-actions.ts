@@ -1,5 +1,6 @@
 'use server'
 
+import { requireAuthenticated } from '@/lib/auth-server'
 import { prisma } from '@/lib/prisma'
 import {
   buildParticipantStatement,
@@ -14,6 +15,7 @@ export async function getParticipantStatement(
   groupId: string,
   participantId: string,
 ): Promise<ParticipantStatementResponse | null> {
+  await requireAuthenticated()
   const group = await prisma.group.findUnique({
     where: { id: groupId },
     select: {

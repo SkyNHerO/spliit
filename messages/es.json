@@ -9,7 +9,15 @@
     }
   },
   "Header": {
-    "groups": "Grupos"
+    "groups": "Grupos",
+    "logout": "Cerrar sesión"
+  },
+  "Login": {
+    "title": "Iniciar sesión",
+    "description": "Esta instancia de Spliit está protegida con contraseña. Ingresa la contraseña para continuar.",
+    "passwordLabel": "Contraseña",
+    "submit": "Entrar",
+    "invalidPassword": "Contraseña incorrecta. Intenta de nuevo."
   },
   "Footer": {
     "madeIn": "Hecho en Montréal, Québec 🇨🇦",
